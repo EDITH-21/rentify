@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Rentify</title>
+    <link rel="stylesheet" href="Styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --admin-primary: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+            --admin-secondary: #f3e8ff;
+            --admin-text: #581c87;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f8fafc; min-height: 100vh; }
+        .dashboard-wrapper { display: flex; min-height: 100vh; }
+        .sidebar {
+            width: 280px; background: var(--admin-primary); color: white; position: fixed; height: 100vh; z-index: 100;
+            box-shadow: 4px 0 20px rgba(124, 58, 237, 0.3);
+        }
+        .sidebar-header { padding: 2rem 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .logo { font-size: 1.6rem; font-weight: 800; display: flex; align-items: center; gap: 0.75rem; }
+        .admin-badge { 
+            background: rgba(255,255,255,0.2); color: white; padding: 0.4rem 1rem; border-radius: 2rem; 
+            font-size: 0.85rem; font-weight: 600; margin-top: 1rem; display: inline-flex; align-items: center; gap: 0.5rem;
+        }
+        .sidebar-nav { list-style: none; padding: 1.5rem 0; flex: 1; }
+        .sidebar-nav li { padding: 1rem 1.5rem; cursor: pointer; border-left: 4px solid transparent; transition: all 0.3s; display: flex; align-items: center; gap: 0.75rem; }
+        .sidebar-nav li:hover, .sidebar-nav li.active { background: rgba(255,255,255,0.15); border-left-color: #fbbf24; }
+        .sidebar-footer { padding: 1.5rem; border-top: 1px solid rgba(255,255,255,0.1); }
+        .logout-btn { display: flex; align-items: center; gap: 0.75rem; padding: 1rem; background: rgba(239,68,68,0.2); color: #fca5a5; border: none; border-radius: 0.75rem; cursor: pointer; font-weight: 600; width: 100%; transition: all 0.3s; }
+        .logout-btn:hover { background: rgba(239,68,68,0.3); color: white; }
+        .main-content { flex: 1; margin-left: 280px; padding: 2rem; }
+        .dashboard-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+        .dashboard-header h1 { font-size: 2rem; background: var(--admin-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+        .stat-card { background: white; border-radius: 1rem; padding: 1.5rem; box-shadow: 0 2px 12px rgba(0,0,0,0.05); text-align: center; }
+        .stat-card .stat-icon { width: 60px; height: 60px; background: var(--admin-secondary); color: var(--admin-text); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; font-size: 1.5rem; }
+        .data-table-container { background: white; border-radius: 1rem; box-shadow: 0 2px 12px rgba(0,0,0,0.05); overflow: hidden; margin-bottom: 2rem; }
+        .data-table { width: 100%; border-collapse: collapse; }
+        .data-table th { background: #f8fafc; padding: 1rem 1.5rem; text-align: left; font-weight: 600; color: #475569; font-size: 0.85rem; text-transform: uppercase; }
+        .data-table td { padding: 1rem 1.5rem; border-bottom: 1px solid #e2e8f0; }
+        .data-table tr:hover { background: #f8fafc; }
+        .action-btn { padding: 0.5rem 1rem; border: none; border-radius: 0.5rem; cursor: pointer; font-weight: 600; transition: all 0.2s; margin-right: 0.5rem; }
+        .delete-btn { background: #fee2e2; color: #dc2626; }
+        .delete-btn:hover { background: #fecaca; }
+        .edit-btn { background: var(--admin-secondary); color: var(--admin-text); }
+        .edit-btn:hover { background: #e9d5ff; }
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+        .dashboard-section { display: none; }
+        .dashboard-section.active { display: block; }
+        .empty-state { text-align: center; padding: 4rem 2rem; color: #94a3b8; }
+        .empty-state i { font-size: 4rem; margin-bottom: 1rem; opacity: 0.5; }
+        @media (max-width: 1024px) { .sidebar { width: 80px; } .main-content { margin-left: 80px; } }
+        @media (max-width: 768px) { .sidebar { display: none; } .main-content { margin-left: 0; } }
+    </style>
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-share-nodes"></i>
+                    <span>Admin Panel</span>
+                </div>
+                <div class="admin-badge">
+                    <i class="fas fa-user-crown"></i> Shivam@21
+                </div>
+            </div>
+
+            <ul class="sidebar-nav">
+                <li class="active" onclick="showSection('admin-dashboard', this)"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></li>
+                <li onclick="showSection('users', this)"><i class="fas fa-users"></i><span>Manage Users</span></li>
+                <li onclick="showSection('products', this)"><i class="fas fa-boxes"></i><span>Approved Products</span></li>
+                <li onclick="showSection('pending', this)"><i class="fas fa-clock"></i><span>Pending Items</span></li>
+                <li onclick="showSection('activity', this)"><i class="fas fa-chart-line"></i><span>Activity Log</span></li>
+                <li onclick="showSection('settings', this)"><i class="fas fa-cog"></i><span>Settings</span></li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <button class="logout-btn" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <div class="dashboard-header">
+                <h1>Admin Dashboard</h1>
+                <div style="display:flex;gap:1rem;align-items:center;">
+                    <span class="admin-badge" style="background:#d1fae5;color:#065f46;font-size:0.9rem;padding:0.5rem 1rem;">
+                        <i class="fas fa-circle" style="font-size:0.6rem;margin-right:0.25rem;"></i> Online
+                    </span>
+                </div>
+            </div>
+
+            <!-- Dashboard Overview -->
+            <div id="admin-dashboard" class="dashboard-section active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-users"></i></div>
+                        <h3>Total Users</h3>
+                        <div class="stat-value" id="totalUsers">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-box"></i></div>
+                        <h3>Total Products</h3>
+                        <div class="stat-value" id="totalProducts">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-shopping-cart"></i></div>
+                        <h3>Active Rentals</h3>
+                        <div class="stat-value" id="activeRentals">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-dollar-sign"></i></div>
+                        <h3>Revenue Today</h3>
+                        <div class="stat-value">$0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Manage Users -->
+            <div id="users" class="dashboard-section">
+                <div class="section-header">
+                    <h2>Manage Users <span id="usersCount" style="color:#64748b;font-weight:500;">(0)</span></h2>
+                </div>
+                <div class="data-table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Full Name</th>
+                                <th>Phone</th>
+                                <th>Role</th>
+                                <th>Joined</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTable">
+                            <tr>
+                                <td colspan="7" class="empty-state">
+                                    <i class="fas fa-users-slash"></i>
+                                    <div>No users found</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Manage Products -->
+<div id="products" class="dashboard-section">
+                <div class="section-header">
+                    <h2>Approved Products <span id="productsCount" style="color:#64748b;font-weight:500;">(0)</span></h2>
+                    <button onclick="showPendingItems()" class="action-btn" style="background: linear-gradient(135deg, #f59e0b, #fbbf24); color: white;">
+                        <i class="fas fa-clock"></i> Pending Approvals (<span id="pendingCount">0</span>)
+                    </button>
+                    <button class="action-btn edit-btn" onclick="exportProducts()">Export CSV</button>
+                </div>
+                <div class="data-table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Owner</th>
+                                <th>Price/Day</th>
+                                <th>Category</th>
+                                <th>Location</th>
+                                <th>Status</th>
+                                <th>Created</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productsTable">
+                            <tr>
+                                <td colspan="8" class="empty-state">
+                                    <i class="fas fa-box-open"></i>
+                                    <div>No approved products found</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Pending Items Section -->
+            <div id="pending" class="dashboard-section" style="display: none;">
+                <div class="section-header">
+                    <h2>Pending Approvals <span id="pendingCountFull" style="color:#f59e0b;">(0)</span></h2>
+                    <button onclick="showApprovedItems()" class="action-btn" style="background: linear-gradient(135deg, #10b981, #059669); color: white;">
+                        <i class="fas fa-check-circle"></i> View Approved
+                    </button>
+                </div>
+                <div class="data-table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Owner</th>
+                                <th>Price/Day</th>
+                                <th>Category</th>
+                                <th>Location</th>
+                                <th>Submitted</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pendingTable">
+                            <tr>
+                                <td colspan="7" class="empty-state">
+                                    <i class="fas fa-clock"></i>
+                                    <div>No pending approvals</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+
+            <!-- Pending Items (New Section) -->
+            <li onclick="showSection('pending', this)"><i class="fas fa-clock"></i><span>Pending Items</span></li>
+
+            <!-- Activity Log -->
+            <div id="activity" class="dashboard-section">
+
+                    <h2>Activity Log</h2>
+                </div>
+                <div class="data-table-container">
+                    <div style="padding:2rem;text-align:center;color:#94a3b8;">
+                        <i class="fas fa-chart-line" style="font-size:4rem;margin-bottom:1rem;opacity:0.5;"></i>
+                        <h3>Activity monitoring coming soon</h3>
+                        <p>Recent logins, product changes, and system events will appear here.</p>
+            <!-- Settings -->
+                </div>
+            </div>
+
+            <!-- Pending Items Section -->
+            <div id="pending" class="dashboard-section">
+                <div class="section-header">
+                    <h2>Pending Items <span id="pendingCount" style="color:#f59e0b;font-weight:500;">(0)</span></h2>
+                </div>
+                <div class="data-table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Owner</th>
+                                <th>Price</th>
+                                <th>Category</th>
+                                <th>Location</th>
+                                <th>Submitted</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pendingTable">
+                            <tr>
+                                <td colspan="7" class="empty-state">
+                                    <i class="fas fa-clock" style="color:#f59e0b;"></i>
+                                    <div>No pending items</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            <div id="settings" class="dashboard-section">
+
+                <div class="section-header">
+                    <h2>Admin Settings</h2>
+                </div>
+                <div style="background:white;border-radius:1rem;padding:2rem;box-shadow:0 2px 12px rgba(0,0,0,0.05);max-width:600px;">
+                    <h3 style="margin-bottom:1.5rem;color:var(--admin-text);">Admin Credentials</h3>
+                    <div style="background:#f3e8ff;padding:1.5rem;border-radius:1rem;border-left:4px solid var(--admin-text);margin-bottom:1.5rem;">
+                        <div style="font-weight:700;font-size:1.1rem;margin-bottom:0.5rem;">Username: <code>Shivam@21</code></div>
+                        <div style="font-weight:700;font-size:1.1rem;">Password: <code>Shivam@123</code></div>
+                    </div>
+                    <p style="color:#64748b;margin-bottom:1rem;">These credentials provide full admin access.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Item Modal -->
+    <div id="addItemModal" class="modal" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5);">
+        <div class="modal-content" style="background: white; margin: 10% auto; padding: 2rem; border-radius: 1rem; width: 90%; max-width: 600px; max-height: 80vh; overflow-y: auto;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h2 style="color: #581c87;">Add Item for Rent</h2>
+                <span class="close" onclick="closeAddItemModal()" style="font-size: 2rem; cursor: pointer; color: #64748b;">&times;</span>
+            </div>
+            <form id="addItemForm">
+                <div style="margin-bottom: 1rem;">
+                    <label for="itemName">Name *</label>
+                    <input type="text" id="itemName" required style="width: 100%; padding: 0.75rem; border: 1px solid #e2e8f0; border-radius: 0.5rem;">
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <label for="itemDesc">Description *</label>
+                    <textarea id="itemDesc" required rows="3" style="width: 100%; padding: 0.75rem; border: 1px solid #e2e8f0; border-radius: 0.5rem;"></textarea>
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <label for="itemPrice">Price per day ($)*</label>
+                    <input type="number" id="itemPrice" required min="0" step="0.01" style="width: 100%; padding: 0.75rem; border: 1px solid #e2e8f0; border-radius: 0.5rem;">
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <label for="itemCategory">Category *</label>
+                    <select id="itemCategory" required style="width: 100%; padding: 0.75rem; border: 1px solid #e2e8f0; border-radius: 0.5rem;">
+                        <option value="">Select Category</option>
+                        <option value="Electronics">Electronics</option>
+                        <option value="Vehicles">Vehicles</option>
+                        <option value="Furniture">Furniture</option>
+                        <option value="Tools">Tools</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <label for="itemLocation">Location *</label>
+                    <input type="text" id="itemLocation" required style="width: 100%; padding: 0.75rem; border: 1px solid #e2e8f0; border-radius: 0.5rem;">
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <label for="itemImage">Image URL (optional)</label>
+                    <input type="url" id="itemImage" style="width: 100%; padding: 0.75rem; border: 1px solid #e2e8f0; border-radius: 0.5rem;">
+                </div>
+                <div style="margin-bottom: 1.5rem;">
+                    <label for="itemOwner">Owner Email *</label>
+                    <input type="email" id="itemOwner" required style="width: 100%; padding: 0.75rem; border: 1px solid #e2e8f0; border-radius: 0.5rem;">
+                </div>
+                <button type="submit" style="width: 100%; padding: 1rem; background: linear-gradient(135deg, #7c3aed, #a855f7); color: white; border: none; border-radius: 0.5rem; font-weight: 600; cursor: pointer;">Save Item</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Auth check
+        if (!localStorage.getItem("adminAuth")) {
+            window.location.href = "admin.html";
+        }
+
+        let allUsers = [], allItems = [];
+
+        // Navigation
+        function showSection(sectionId, element) {
+            document.querySelectorAll('.dashboard-section').forEach(s => s.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            document.querySelectorAll('.sidebar-nav li').forEach(li => li.classList.remove('active'));
+            element.classList.add('active');
+        }
+
+        // Load data
+        async function loadDashboardData() {
+            try {
+                // Load users
+                const usersRes = await fetch("http://localhost:3000/getAllUsers");
+                allUsers = await usersRes.json();
+                document.getElementById("totalUsers").textContent = allUsers.length;
+                document.getElementById("usersCount").textContent = `(${allUsers.length})`;
+                
+                populateUsersTable();
+
+                // Load products
+                const itemsRes = await fetch("http://localhost:3000/getAllItems");
+                allItems = await itemsRes.json();
+                document.getElementById("totalProducts").textContent = allItems.length;
+                document.getElementById("productsCount").textContent = `(${allItems.length})`;
+                
+                populateProductsTable();
+                
+            } catch (err) {
+                console.error("Dashboard load error:", err);
+            }
+        }
+
+        function populateUsersTable() {
+            const tbody = document.getElementById("usersTable");
+            if (allUsers.length === 0) return;
+            
+            tbody.innerHTML = allUsers.map(user => `
+                <tr>
+                    <td><strong>${user.username || 'N/A'}</strong></td>
+                    <td>${user.email}</td>
+                    <td>${user.first} ${user.last}</td>
+                    <td>${user.phone || 'N/A'}</td>
+                    <td><span style="color:${user.role === 'admin' ? '#ec4899' : '#10b981'}; font-weight:600;">${user.role}</span></td>
+                    <td>${new Date(user._id.toString().slice(-6)).toLocaleDateString()}</td>
+                    <td>
+                        <button class="action-btn delete-btn" onclick="deleteUser('${user._id}')">
+                            <i class="fas fa-trash"></i> Delete
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function populateProductsTable() {
+            const tbody = document.getElementById("productsTable");
+            if (allItems.length === 0) return;
+            
+            tbody.innerHTML = allItems.map(item => `
+                <tr>
+                    <td><strong>${item.name}</strong></td>
+                    <td>${item.ownerEmail}</td>
+                    <td>$${item.price}</td>
+                    <td>${item.category}</td>
+                    <td>${item.location}</td>
+                    <td>
+                        <span class="status-badge ${item.status}">${item.status}</span>
+                    </td>
+                    <td>${new Date(item.createdAt).toLocaleDateString()}</td>
+                    <td>
+                        <button class="action-btn edit-btn" onclick="toggleStatus('${item._id}', '${item.status}')">
+                            <i class="fas fa-edit"></i> ${item.status === 'available' ? 'Rent' : 'Available'}
+                        </button>
+                        <button class="action-btn delete-btn" onclick="deleteItem('${item._id}')">
+                            <i class="fas fa-trash"></i> Delete
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Delete user
+        async function deleteUser(id) {
+            if (!confirm("Delete this user? This cannot be undone.")) return;
+            try {
+                await fetch(`http://localhost:3000/deleteUser/${id}`, { method: 'DELETE' });
+                allUsers = allUsers.filter(u => u._id !== id);
+                populateUsersTable();
+                document.getElementById("totalUsers").textContent = allUsers.length;
+                document.getElementById("usersCount").textContent = `(${allUsers.length})`;
+            } catch (err) {
+                alert("Delete failed");
+            }
+        }
+
+        // Delete item
+        async function deleteItem(id) {
+            if (!confirm("Delete this product?")) return;
+            try {
+                await fetch(`http://localhost:3000/deleteItem/${id}`, { method: 'DELETE' });
+                allItems = allItems.filter(i => i._id !== id);
+                populateProductsTable();
+                document.getElementById("totalProducts").textContent = allItems.length;
+                document.getElementById("productsCount").textContent = `(${allItems.length})`;
+            } catch (err) {
+                alert("Delete failed");
+            }
+        }
+
+        // Toggle item status
+        async function toggleStatus(id, currentStatus) {
+            const newStatus = currentStatus === 'available' ? 'rented' : 'available';
+            try {
+                await fetch(`http://localhost:3000/updateItem/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: newStatus })
+                });
+                // Refresh data
+                loadDashboardData();
+            } catch (err) {
+                alert("Update failed");
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem("adminAuth");
+            localStorage.removeItem("adminUsername");
+            window.location.href = "index.html";
+        }
+
+        function exportProducts() {
+            const csv = 'Name,Owner,Price,Category,Location,Status\n' + 
+                allItems.map(i => `"${i.name}","${i.ownerEmail}",${i.price},"${i.category}","${i.location}","${i.status}"`).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'products.csv';
+            a.click();
+        }
+
+// Status badge styles - Updated for approval workflow
+        const style = document.createElement('style');
+        style.textContent = `
+            .status-badge { padding: 0.35rem 0.75rem; border-radius: 1rem; font-size: 0.8rem; font-weight: 600; }
+            .status-badge.available { background: #d1fae5; color: #059669; }
+            .status-badge.rented { background: #dbeafe; color: #2563eb; }
+            .status-badge.pending { background: #fef3c7; color: #d97706; }
+            .status-badge.approved { background: #d1fae5; color: #059669; }
+            .status-badge.rejected { background: #fee2e2; color: #dc2626; }
+        `;
+        document.head.appendChild(style);
+
+        // Pending items functions
+        async function showPendingItems() {
+            try {
+                const res = await fetch('http://localhost:3000/pendingItems');
+                const pendingItems = await res.json();
+                document.getElementById('pendingCount').textContent = pendingItems.length;
+                document.getElementById('pendingCountFull').textContent = `(${pendingItems.length})`;
+                
+                const tbody = document.getElementById('pendingTable');
+                if (pendingItems.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" class="empty-state"><i class="fas fa-clock"></i><div>No pending approvals</div></td></tr>';
+                } else {
+                    tbody.innerHTML = pendingItems.map(item => `
+                        <tr>
+                            <td><strong>${item.name}</strong></td>
+                            <td>${item.ownerEmail}</td>
+                            <td>$${item.price}</td>
+                            <td>${item.category}</td>
+                            <td>${item.location}</td>
+                            <td>${new Date(item.createdAt).toLocaleDateString()}</td>
+                            <td>
+                                <button class="action-btn" style="background: linear-gradient(135deg, #10b981, #059669); color: white; margin-right: 0.5rem;" onclick="approveItem('${item._id}')">
+                                    <i class="fas fa-check"></i> Approve
+                                </button>
+                                <button class="action-btn delete-btn" onclick="rejectItem('${item._id}')">
+                                    <i class="fas fa-times"></i> Reject
+                                </button>
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+                
+                document.getElementById('products').style.display = 'none';
+                document.getElementById('pending').style.display = 'block';
+            } catch (err) {
+                alert('Error loading pending items');
+            }
+        }
+
+        function showApprovedItems() {
+            document.getElementById('products').style.display = 'block';
+            document.getElementById('pending').style.display = 'none';
+            loadDashboardData();
+        }
+
+        async function approveItem(id) {
+            if (!confirm('Approve this item?')) return;
+            try {
+                await fetch(`http://localhost:3000/updateItem/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: 'approved' })
+                });
+                showPendingItems(); // Refresh pending
+            } catch (err) {
+                alert('Approval failed');
+            }
+        }
+
+        async function rejectItem(id) {
+            if (!confirm('Reject this item?')) return;
+            try {
+                await fetch(`http://localhost:3000/deleteItem/${id}`, { method: 'DELETE' });
+                showPendingItems(); // Refresh pending
+            } catch (err) {
+                alert('Reject failed');
+            }
+        }
+
+        // Add Item Modal Functions
+        function openAddItemModal() {
+            document.getElementById('addItemModal').style.display = 'block';
+            document.getElementById('itemName').focus();
+        }
+
+        function closeAddItemModal() {
+            document.getElementById('addItemModal').style.display = 'none';
+            document.getElementById('addItemForm').reset();
+        }
+
+        // Close modal on outside click
+        window.onclick = function(event) {
+            const modal = document.getElementById('addItemModal');
+            if (event.target === modal) {
+                closeAddItemModal();
+            }
+        }
+
+        // ESC key close
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeAddItemModal();
+            }
+        });
+
+        // Form submit handler
+        document.getElementById('addItemForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const formData = {
+                name: document.getElementById('itemName').value,
+                description: document.getElementById('itemDesc').value,
+                price: parseFloat(document.getElementById('itemPrice').value),
+                category: document.getElementById('itemCategory').value,
+                location: document.getElementById('itemLocation').value,
+                imageUrl: document.getElementById('itemImage').value || '',
+                ownerEmail: document.getElementById('itemOwner').value,
+                status: 'available'
+            };
+
+            try {
+                const response = await fetch('http://localhost:3000/addItem', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+
+                if (response.ok) {
+                    closeAddItemModal();
+                    // Refresh items table
+                    const itemsRes = await fetch("http://localhost:3000/getAllItems");
+                    allItems = await itemsRes.json();
+                    document.getElementById("totalProducts").textContent = allItems.length;
+                    document.getElementById("productsCount").textContent = `(${allItems.length})`;
+                    populateProductsTable();
+                    alert('Item added successfully!');
+                } else {
+                    alert('Failed to add item. Please try again.');
+                }
+            } catch (err) {
+                console.error('Add item error:', err);
+                alert('Server error. Is the server running?');
+            }
+        });
+
+
+
+        // Init
+        document.addEventListener('DOMContentLoaded', loadDashboardData);
+
+        // Load pending count for badge
+        fetch('http://localhost:3000/pendingItems')
+        .then(res => res.json())
+        .then(items => {
+            const pendingBtn = document.querySelector('[onclick="showPendingItems()"] span#pendingCount');
+            if (pendingBtn) pendingBtn.textContent = items.length || 0;
+        }).catch(() => {});
+    </script>
+
+
+</body>
+</html>

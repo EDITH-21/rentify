@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rentile - Rental Marketplace</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <script>
+        async function loadAllItems() {
+            try {
+                const res = await fetch("http://localhost:3000/allItems");
+                const items = await res.json();
+                const grid = document.getElementById("listingGrid");
+                grid.innerHTML = items.slice(0, 8).map(item => `
+                    <div class="listing-card">
+                        <div style="background: linear-gradient(135deg, #${Math.floor(Math.random()*16777215).toString(16)}, #${Math.floor(Math.random()*16777215).toString(16)}); height: 200px; display: flex; align-items: center; justify-content: center; color: white; font-size: 3rem; font-weight: bold;">${item.name[0].toUpperCase()}</div>
+                        <div style="padding: 1.5rem;">
+                            <h3 style="margin-bottom: 0.5rem;">${item.name}</h3>
+                            <div style="color: #666; margin-bottom: 0.5rem;">${item.category} • ${item.location}</div>
+                            <div style="font-size: 1.5rem; font-weight: bold; color: #6366f1; margin-bottom: 0.5rem;">$${item.price}/day</div>
+                            <p style="color: #666; font-size: 0.9rem; margin-bottom: 1rem;">${item.description.substring(0, 80)}...</p>
+                            <button style="background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 0.5rem; font-weight: 600; cursor: pointer; width: 100%;">Rent Now</button>
+                        </div>
+                    </div>
+                `).join('') || '<div style="grid-column: 1/-1; text-align: center; padding: 4rem; color: #666;"><i class="fas fa-inbox" style="font-size: 4rem; margin-bottom: 1rem;"></i>No items available yet. <a href="user.html">Login to list yours!</a></div>';
+            } catch (err) {
+                console.error("Load items error:", err);
+                document.getElementById("listingGrid").innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 4rem; color: #666;">Loading listings...</div>';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadAllItems);
+    </script>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="logo">
+            <i class="fas fa-share-nodes"></i>	Rentify
+        </div>
+        <ul class="nav-links">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#how-it-works">How It Works</a></li>
+            <li><a href="#listings">Explore</a></li>
+            <li><a href="#stats">Stats</a></li>
+            <li><a href="listings.html">Listings</a></li>
+            <li><a href="user.html" class="login-link">Login</a></li>
+            <li><a href="admin.html" class="admin-link" style="background: linear-gradient(135deg, #ec4899, #f472b6); padding: 0.5rem 1.5rem; border-radius: 25px; font-weight: 600; text-decoration: none;">Admin</a></li>
+        </ul>
+    </nav>
+
+    <header class="hero" id="home">
+        <div class="hero-content">
+            <div class="hero-text">
+                <h1 class="hero-title">Share. Earn. Repeat.</h1>
+                <p class="hero-subtitle">Join millions renting smarter. Turn what you own into what you earn.</p>
+                <div class="hero-ctas">
+                    <a href="#register" class="cta-btn primary">Start Listing <i class="fas fa-arrow-right"></i></a>
+                    <a href="#listings" class="cta-btn secondary">Browse Items</a>
+                    <a href="admin.html" class="cta-btn" style="background: linear-gradient(135deg, #ec4899, #f472b6); border: none; color: white;">Admin Login</a>
+                </div>
+                <div class="hero-badges">
+                    <span class="badge"><i class="fas fa-check-circle"></i> 50K+ Active Users</span>
+                    <span class="badge"><i class="fas fa-check-circle"></i> Verified Transactions</span>
+                    <span class="badge"><i class="fas fa-check-circle"></i> 24/7 Support</span>
+                </div>
+            </div>
+            <div class="hero-image">
+                <div class="floating-card card-1">
+                    <i class="fas fa-camera"></i>
+                    <p>Professional Camera</p>
+                </div>
+                <div class="floating-card card-2">
+                    <i class="fas fa-car"></i>
+                    <p>Luxury Cars</p>
+                </div>
+                <div class="floating-card card-3">
+                    <i class="fas fa-laptop"></i>
+                    <p>Electronics</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section class="stats" id="stats">
+        <div class="stat-item">
+            <h3>50K+</h3>
+            <p>Active Users</p>
+        </div>
+        <div class="stat-item">
+            <h3>$2.5M+</h3>
+            <p>Transactions</p>
+        </div>
+        <div class="stat-item">
+            <h3>15K+</h3>
+            <p>Items Available</p>
+        </div>
+        <div class="stat-item">
+            <h3>98%</h3>
+            <p>Satisfaction Rate</p>
+        </div>
+    </section>
+
+    <section class="how-it-works" id="how-it-works">
+        <h2>How Rentel Works</h2>
+        <div class="steps">
+            <div class="step">
+                <div class="step-number">1</div>
+                <i class="fas fa-user-plus"></i>
+                <h3>Create Account</h3>
+                <p>Sign up in seconds with email or social media. Verify your identity for trust.</p>
+            </div>
+            <div class="step">
+                <div class="step-number">2</div>
+                <i class="fas fa-list"></i>
+                <h3>List or Browse</h3>
+                <p>Add your items or search through thousands of available rentals.</p>
+            </div>
+            <div class="step">
+                <div class="step-number">3</div>
+                <i class="fas fa-handshake"></i>
+                <h3>Connect & Agree</h3>
+                <p>Message owners, check availability, and agree on rental terms easily.</p>
+            </div>
+            <div class="step">
+                <div class="step-number">4</div>
+                <i class="fas fa-lock"></i>
+                <h3>Secure Payment</h3>
+                <p>Pay securely through Rentel. Money held until both parties confirm.</p>
+            </div>
+            <div class="step">
+                <div class="step-number">5</div>
+                <i class="fas fa-box"></i>
+                <h3>Exchange</h3>
+                <p>Pick up or arrange delivery with the owner. Insurance included.</p>
+            </div>
+            <div class="step">
+                <div class="step-number">6</div>
+                <i class="fas fa-star"></i>
+                <h3>Rate & Review</h3>
+                <p>Share your experience. Build community trust through honest feedback.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="features">
+        <h2>Why Choose Rentel?</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-shield-alt"></i></div>
+                <h3>Buyer Protection</h3>
+                <p>Insurance covers all rental items up to $5,000. Money-back guarantee if item doesn't match description.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-coins"></i></div>
+                <h3>Earn Passive Income</h3>
+                <p>Your unused items generate ongoing income. Set your own prices and availability. 80% commission.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-search"></i></div>
+                <h3>Smart Discovery</h3>
+                <p>AI-powered recommendations. Filter by price, category, rating, and location instantly.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-comments"></i></div>
+                <h3>Community Support</h3>
+                <p>24/7 customer service. Active community forums. Expert tips and rental guides.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-clock"></i></div>
+                <h3>Flexible Rentals</h3>
+                <p>Hourly, daily, weekly, or monthly options. Delivery available in major cities.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-verified"></i></div>
+                <h3>Verified Users</h3>
+                <p>Identity verification, photo ID checks, and background screening for top renters.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="listings" id="listings">
+        <div class="listings-header">
+            <h2>Featured Listings</h2>
+            <p>Browse thousands of items available right now</p>
+        </div>
+        <div class="listing-grid" id="listingGrid">
+            <!-- Listings will be dynamically loaded here -->
+        </div>
+    </section>
+
+    <section class="testimonials">
+        <h2>Join Our Community</h2>
+        <div class="testimonials-grid">
+            <div class="testimonial-card">
+                <div class="stars">★★★★★</div>
+                <p>"I made $450 last month just renting my camping gear! Amazing experience with Rentel."</p>
+                <div class="testimonial-author">
+                    <div class="avatar">JK</div>
+                    <div>
+                        <h4>John Kim</h4>
+                        <p>Seller • 4.8 Rating</p>
+                    </div>
+                </div>
+            </div>
+            <div class="testimonial-card">
+                <div class="stars">★★★★★</div>
+                <p>"Found the perfect camera for my trip at 1/10th the cost of buying. Safe and reliable!"</p>
+                <div class="testimonial-author">
+                    <div class="avatar">EM</div>
+                    <div>
+                        <h4>Emma Martinez</h4>
+                        <p>Renter • 5.0 Rating</p>
+                    </div>
+                </div>
+            </div>
+            <div class="testimonial-card">
+                <div class="stars">★★★★★</div>
+                <p>"Best platform for sharing economy. Great support team and super secure transactions!"</p>
+                <div class="testimonial-author">
+                    <div class="avatar">SC</div>
+                    <div>
+                        <h4>Sarah Chen</h4>
+                        <p>Both • 4.9 Rating</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="faq">
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-container">
+            <div class="faq-item">
+                <h3>Is my item safe when rented out?</h3>
+                <p>Yes! We provide insurance coverage up to $5,000 for all rental items. All renters go through verification and background checks. You're protected 100%.</p>
+            </div>
+            <div class="faq-item">
+                <h3>How do I get paid?</h3>
+                <p>We take 20% commission, and you keep 80%. Payments are processed weekly to your bank account or digital wallet.</p>
+            </div>
+            <div class="faq-item">
+                <h3>Can I set my own rental price?</h3>
+                <p>Absolutely! You have complete control over pricing. Our AI tool suggests optimal prices based on market demand.</p>
+            </div>
+            <div class="faq-item">
+                <h3>What if something goes wrong?</h3>
+                <p>Our 24/7 support team is here to help. We mediate disputes and have a no-questions-asked refund policy for renters.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta-section">
+        <h2>Ready to Start Your Journey?</h2>
+        <p>Join thousands earning extra income or finding affordable rentals today</p>
+        <div class="cta-buttons">
+            <a href="#register" class="cta-btn primary large">List Your Items</a>
+            <a href="#login" class="cta-btn secondary large">Browse Listings</a>
+        </div>
+    </section>
+
+    <div id="loginModal" class="modal hidden">
+        <div class="modal-content login-modal-content">
+            <span class="close-button" id="loginModalClose">&times;</span>
+            <div class="login-modal-left">
+                <h2>Sign In to your Account</h2>
+                <form id="loginForm">
+                <label for="email">Username</label>
+                <input type="text" id="email" placeholder="Enter Username" required />
+                    <div class="password-row">
+                        <label for="password">Password</label>
+                        <a href="#" class="forgot-password">Forgot password?</a>
+                    </div>
+                    <input type="password" id="password" placeholder="Enter Password" required />
+                    <div class="remember-me">
+                        <input type="checkbox" id="rememberMe" />
+                        <label for="rememberMe">Remember me</label>
+                    </div>
+                    <button type="submit" class="sign-in-btn">SIGN IN</button>
+                </form>
+                <p class="create-account-text">Not registered yet? <a href="#" id="openRegisterLink">Create an account</a></p>
+            </div>
+            <div class="login-modal-right">
+                <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=80" alt="Login Illustration" />
+            </div>
+            <p id="loginError" style="color: red; display: none;">Invalid username or password.</p>
+        </div>
+    </div>
+
+    <div id="registerModal" class="modal hidden">
+        <div class="modal-content register-modal-content">
+            <span class="close-button" id="registerModalClose">&times;</span>
+            <h2>Create an Account</h2>
+            <form id="registerForm">
+                <label for="regName">Full Name</label>
+                <input type="text" id="regName" placeholder="Enter Full Name" required />
+                <label for="regUsername">Username</label>
+                <input type="text" id="regUsername" placeholder="Enter Username" required />
+                <label for="regPassword">Password</label>
+                <input type="password" id="regPassword" placeholder="Enter Password" required />
+                <label for="regPhone">Phone Number</label>
+                <input type="tel" id="regPhone" placeholder="Enter Phone Number" required />
+                <button type="submit" class="register-btn">Register</button>
+            </form>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2025 Rentel. All rights reserved.</p>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin Login - Rentify</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
+        body{min-height:100vh;background:linear-gradient(135deg,#7c3aed,#a855f7);display:flex;align-items:center;justify-content:center;padding:2rem}
+        .container{background:#fff;border-radius:1rem;box-shadow:0 20px 60px rgba(0,0,0,.3);width:100%;max-width:500px;display:flex;flex-direction:column;overflow:hidden}
+        .header{padding:2rem;text-align:center;background:linear-gradient(135deg,#7c3aed,#a855f7);color:white}
+        .header i{font-size:4rem;margin-bottom:1rem}
+        .header h1{font-size:2rem;font-weight:800;margin-bottom:0.5rem}
+        .header p{font-size:1rem;opacity:0.9}
+        .form-section{padding:2.5rem}
+        .form-group{margin-bottom:1.5rem}
+        .form-group label{display:block;font-weight:600;color:#374151;margin-bottom:0.5rem;font-size:0.95rem}
+        .form-group input{width:100%;padding:1rem 1.25rem;border:2px solid #e5e7eb;border-radius:0.75rem;font-size:1rem;transition:all 0.3s;background:#f9fafb}
+        .form-group input:focus{outline:none;border-color:#8b5cf6;box-shadow:0 0 0 4px rgba(139,92,246,.15);background:#fff}
+        .login-btn{width:100%;padding:1rem;background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;border:none;border-radius:0.75rem;font-size:1.1rem;font-weight:700;cursor:pointer;transition:all 0.3s;margin-top:1rem}
+        .login-btn:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(124,58,237,.4)}
+        .error{background:#fef2f2;border:1px solid #fecaca;color:#dc2626;padding:1rem;border-radius:0.75rem;margin-bottom:1.5rem;display:none;font-size:0.9rem;font-weight:500;border-left:4px solid #ef4444}
+        .error.show{display:block}
+        .back-home{position:absolute;top:1.5rem;left:1.5rem}
+        .back-home a{display:flex;align-items:center;gap:0.5rem;color:#fff;text-decoration:none;font-weight:600;padding:0.75rem 1.25rem;background:rgba(255,255,255,0.2);border-radius:2rem;transition:all 0.3s;backdrop-filter:blur(10px)}
+        .back-home a:hover{background:rgba(255,255,255,0.3);transform:translateX(-2px)}
+        @media(max-width:768px){
+            body{padding:1rem}
+            .container{max-width:95%}
+            .header{padding:1.5rem 2rem}
+            .header i{font-size:3rem}
+            .form-section{padding:2rem 1.5rem}
+            .back-home{position:static;margin:1rem 0;text-align:center}
+        }
+        .admin-badge{position:absolute;top:1.5rem;right:1.5rem;background:rgba(255,255,255,0.2);color:white;padding:0.5rem 1rem;border-radius:2rem;font-size:0.85rem;font-weight:600;backdrop-filter:blur(10px)}
+    </style>
+</head>
+<body>
+    <div class="back-home"><a href="index.html"><i class="fas fa-arrow-left"></i> Back to Home</a></div>
+    <div class="admin-badge"><i class="fas fa-user-shield"></i> Admin Portal</div>
+    
+    <div class="container">
+        <div class="header">
+            <i class="fas fa-user-crown"></i>
+            <h1>Admin Login</h1>
+            <p>Access admin dashboard to manage users & products</p>
+        </div>
+        
+        <div class="form-section">
+            <div class="error" id="error">
+                <i class="fas fa-exclamation-triangle"></i>
+                Invalid username or password
+            </div>
+            
+            <form id="adminLoginForm">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="adminUsername" placeholder="Enter admin username" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="adminPassword" placeholder="Enter admin password" required>
+                </div>
+                <button type="submit" class="login-btn">
+                    <i class="fas fa-sign-in-alt"></i> Login as Admin
+                </button>
+            </form>
+            
+            <div style="text-align:center;margin-top:1.5rem;color:#6b7280;font-size:0.9rem">
+                Username: <strong>Shivam@21</strong> | Password: <strong>Shivam@123</strong>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById("adminLoginForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            
+            const username = document.getElementById("adminUsername").value;
+            const password = document.getElementById("adminPassword").value;
+            
+            try {
+                const res = await fetch("http://localhost:3000/adminLogin", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                const data = await res.json();
+                
+                if (data.success) {
+                    localStorage.setItem("adminAuth", "true");
+                    localStorage.setItem("adminUsername", data.username);
+                    alert("Admin login successful!");
+                    window.location.href = "admin-dashboard.html";
+                } else {
+                    document.getElementById("error").classList.add("show");
+                }
+            } catch (err) {
+                console.error("Login error:", err);
+                document.getElementById("error").classList.add("show");
+            }
+        });
+    </script>
+</body>
+</html>

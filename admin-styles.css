@@ -1,0 +1,110 @@
+/* Admin Dashboard Enhancement Styles */
+.admin-link.a, .admin-badge {
+    background: linear-gradient(135deg, #ec4899, #f472b6) !important;
+    color: white !important;
+}
+
+.status-badge {
+    padding: 0.35rem 0.75rem !important;
+    border-radius: 1rem !important;
+    font-size: 0.8rem !important;
+    font-weight: 600 !important;
+}
+
+.status-badge.available {
+    background: #d1fae5 !important;
+    color: #059669 !important;
+}
+
+.status-badge.rented {
+    background: #dbeafe !important;
+    color: #2563eb !important;
+}
+
+.sidebar .admin-badge {
+    background: rgba(255,255,255,0.2) !important;
+}
+
+/* Quick fix for inline styles */
+a[style*="ec4899"], .admin-link[href*="admin.html"] {
+    background: linear-gradient(135deg, #ec4899, #f472b6) !important;
+    color: white !important;
+    padding: 0.5rem 1.5rem !important;
+    border-radius: 25px !important;
+}
+
+/* Add Item Modal & Form Styles */
+#addItemModal .modal-content {
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    animation: modalSlideIn 0.3s ease-out;
+}
+
+@keyframes modalSlideIn {
+    from { transform: translateY(-50px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+#addItemModal .close {
+    transition: color 0.2s;
+}
+
+#addItemModal .close:hover {
+    color: #7c3aed !important;
+}
+
+#addItemModal label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    color: #581c87;
+    font-size: 0.95rem;
+}
+
+#addItemModal input, #addItemModal textarea, #addItemModal select {
+    transition: all 0.2s;
+    font-family: inherit;
+}
+
+#addItemModal input:focus, #addItemModal textarea:focus, #addItemModal select:focus {
+    outline: none;
+    border-color: #7c3aed;
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1);
+    transform: translateY(-1px);
+}
+
+#addItemModal button[type="submit"] {
+    transition: all 0.3s;
+    box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+}
+
+#addItemModal button[type="submit"]:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(124, 58, 237, 0.4);
+}
+
+#addItemModal button[type="submit"]:active {
+    transform: translateY(0);
+}
+
+/* Add item button style override */
+.section-header [onclick="openAddItemModal()"] {
+    background: linear-gradient(135deg, #7c3aed, #a855f7) !important;
+    color: white !important;
+    border-radius: 0.75rem !important;
+    padding: 0.75rem 1.5rem !important;
+    font-weight: 600 !important;
+    transition: all 0.3s !important;
+    box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3) !important;
+}
+
+.section-header [onclick="openAddItemModal()"]:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 8px 25px rgba(124, 58, 237, 0.4) !important;
+}
+
+@media (max-width: 768px) {
+    #addItemModal .modal-content {
+        margin: 20% auto;
+        width: 95%;
+    }
+}
